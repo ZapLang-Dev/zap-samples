@@ -1,0 +1,3 @@
+# Report builder module.
+fn make_report(title, values):
+    return {"title": title, "count": len(values), "values": values}

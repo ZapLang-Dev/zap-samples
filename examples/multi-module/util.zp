@@ -1,0 +1,9 @@
+# Shared helpers imported by main.zp.
+fn shout(text):
+    return upper(text) + "!"
+
+fn total(values):
+    let sum = 0
+    for value in values:
+        sum = sum + value
+    return sum
