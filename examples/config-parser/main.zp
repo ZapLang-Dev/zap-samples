@@ -1,0 +1,42 @@
+# Example: config parser. Lines are data (no unproven split builtin);
+# parse key=value, skip comments/blanks, validate, apply defaults.
+fn parse_config(lines):
+    let config = {}
+    let errors = []
+    for line in lines:
+        let text = trim(line)
+        if text == "" or starts_with(text, "#"):
+            errors = errors
+        else:
+            if not contains(text, "="):
+                errors = errors + [{"line": text, "error": "missing_equals"}]
+            else:
+                let parts = split_once(text)
+                config[trim(parts[0])] = trim(parts[1])
+    return {"config": config, "errors": errors}
+
+fn split_once(text):
+    # proven-surface helper: caller guarantees "=" exists; host split is
+    # avoided, so use index scan via substring-free contains on prefixes.
+    return split_at_equals(text, 0)
+
+fn split_at_equals(text, index):
+    if index >= len(text):
+        return [text, ""]
+    if substring(text, index, index + 1) == "=":
+        return [substring(text, 0, index), substring(text, index + 1, len(text))]
+    return split_at_equals(text, index + 1)
+
+fn with_defaults(config):
+    let result = {"host": "127.0.0.1", "port": "8080", "debug": "false"}
+    for key in keys(config):
+        result[key] = config[key]
+    return result
+
+let parsed = parse_config(["# app", "host = 0.0.0.0", "port=9090", "", "bad line", "debug = true"])
+let config = with_defaults(parsed["config"])
+assert(config["port"] == "9090", "port parsed")
+assert(config["host"] == "0.0.0.0", "host parsed")
+assert(len(parsed["errors"]) == 1, "one bad line reported")
+write_text("config.json", json(config))
+say json({"example": "config-parser", "config": config, "errors": parsed["errors"]})
