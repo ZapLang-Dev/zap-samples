@@ -1,0 +1,7 @@
+[package]
+name = "zap-example-markdown"
+version = "0.1.0"
+main = "main.zp"
+status = "example"
+
+[dependencies]

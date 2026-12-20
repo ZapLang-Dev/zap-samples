@@ -1,0 +1,27 @@
+# Example: Markdown subset renderer (headings, lists, paragraphs).
+# Lines are data; output is deterministic HTML string.
+fn render_line(line):
+    let text = trim(line)
+    if starts_with(text, "## "):
+        return "<h2>" + substring(text, 3, len(text)) + "</h2>"
+    if starts_with(text, "# "):
+        return "<h1>" + substring(text, 2, len(text)) + "</h1>"
+    if starts_with(text, "- "):
+        return "<li>" + substring(text, 2, len(text)) + "</li>"
+    if text == "":
+        return ""
+    return "<p>" + text + "</p>"
+
+fn render(lines):
+    let html = ""
+    for line in lines:
+        let part = render_line(line)
+        if part != "":
+            html = html + part
+    return html
+
+let html = render(["# Zap", "Hello **world**", "## Features", "- fast", "- simple", ""])
+assert(contains(html, "<h1>Zap</h1>"), "h1 rendered")
+assert(contains(html, "<li>fast</li>"), "list rendered")
+write_text("index.html", html)
+say json({"example": "markdown", "html": html})
