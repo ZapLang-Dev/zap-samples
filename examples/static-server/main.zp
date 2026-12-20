@@ -1,0 +1,33 @@
+# Example: static file server CONTRACT (no socket). A host adapter
+# translates HTTP into serve() calls; path traversal is rejected.
+fn content_type(path):
+    if ends_with(path, ".html"):
+        return "text/html"
+    if ends_with(path, ".css"):
+        return "text/css"
+    if ends_with(path, ".json"):
+        return "application/json"
+    return "text/plain"
+
+fn serve(method, path, files):
+    if method != "GET":
+        return {"status": 405, "error": "method_not_allowed"}
+    if contains(path, ".."):
+        return {"status": 403, "error": "path_traversal_rejected"}
+    let key = path
+    if key == "/":
+        key = "/index.html"
+    if not contains(keys(files), key):
+        return {"status": 404, "error": "not_found", "path": key}
+    return {"status": 200, "content_type": content_type(key), "body": files[key]}
+
+let files = {"/index.html": "<h1>Zap</h1>", "/style.css": "body{}", "/data.json": "{}"}
+let home = serve("GET", "/", files)
+let css = serve("GET", "/style.css", files)
+let escape = serve("GET", "/../secret", files)
+let missing = serve("GET", "/nope.txt", files)
+assert(home["status"] == 200, "home 200")
+assert(css["content_type"] == "text/css", "css type")
+assert(escape["status"] == 403, "traversal rejected")
+assert(missing["status"] == 404, "missing 404")
+say json({"example": "static-server", "home": home, "css": css, "escape": escape, "missing": missing})
