@@ -1,5 +1,5 @@
 [package]
-name = "zap-example-multi-module"
+name = "zepa-example-config-parser"
 version = "0.1.0"
 main = "main.zp"
 status = "example"

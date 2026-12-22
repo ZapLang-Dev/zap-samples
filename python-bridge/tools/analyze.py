@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zap python-bridge sample helper: read JSON file, print summary JSON.
+"""Zepa python-bridge sample helper: read JSON file, print summary JSON.
 Interim file-JSON pattern (no stdin bridge yet). Stdlib only."""
 import json, sys
 def main():

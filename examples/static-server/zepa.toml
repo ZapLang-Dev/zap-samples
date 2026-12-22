@@ -1,5 +1,5 @@
 [package]
-name = "zap-example-static-server"
+name = "zepa-example-static-server"
 version = "0.1.0"
 main = "main.zp"
 status = "example"

@@ -21,7 +21,7 @@ fn serve(method, path, files):
         return {"status": 404, "error": "not_found", "path": key}
     return {"status": 200, "content_type": content_type(key), "body": files[key]}
 
-let files = {"/index.html": "<h1>Zap</h1>", "/style.css": "body{}", "/data.json": "{}"}
+let files = {"/index.html": "<h1>Zepa</h1>", "/style.css": "body{}", "/data.json": "{}"}
 let home = serve("GET", "/", files)
 let css = serve("GET", "/style.css", files)
 let escape = serve("GET", "/../secret", files)

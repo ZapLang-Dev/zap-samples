@@ -1,5 +1,5 @@
 [package]
-name = "zap-example-markdown"
+name = "zepa-example-multi-module"
 version = "0.1.0"
 main = "main.zp"
 status = "example"

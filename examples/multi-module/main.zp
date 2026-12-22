@@ -4,7 +4,7 @@ import "util.zp"
 import "report.zp"
 
 let values = [10, 20, 12]
-let report = make_report(shout("zap report"), values)
+let report = make_report(shout("zepa report"), values)
 assert(total(values) == 42, "total across modules")
 assert(report["count"] == 3, "report count")
 say json({"example": "multi-module", "report": report, "total": total(values)})

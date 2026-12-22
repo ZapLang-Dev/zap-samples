@@ -1,5 +1,5 @@
 [package]
-name = "zap-sample-sqlite-crud"
+name = "zepa-sample-sqlite-crud"
 version = "0.1.0"
 main = "main.zp"
 status = "sample-contract"
