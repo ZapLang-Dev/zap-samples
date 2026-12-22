@@ -1,0 +1,438 @@
+diff --git a/AUDIT.md b/AUDIT.md
+index 079d17b..8f3f7c2 100644
+--- a/AUDIT.md
++++ b/AUDIT.md
+@@ -2,11 +2,11 @@
+ 
+ ## Existing
+ - examples/*.zp single-file demos (hello/tasks/data/collections/advanced/
+-  error_handling/modules/testing) — no project-shaped samples (zap.toml+README+test).
++  error_handling/modules/testing) — no project-shaped samples (zepa.toml+README+test).
+ - frameworks/web: full contract starter (router/api/dto/database/auth/rate-limit/
+   frontend) but framework-internal, deterministic no-socket, not user samples.
+ - Native SQLite: [database] manifest (driver=sqlite only), database plan/inspect/
+-  migrate CLI, migration ledger/checksums (database.rs); Zap-side boundary is
++  migrate CLI, migration ledger/checksums (database.rs); Zepa-side boundary is
+   parameterized spec + DTO (database_adapter.zp), execution adapter-owned.
+ - File/JSON surface proven: read_text/write_text/from_json/json (examples/data.zp).
+ 
+@@ -15,12 +15,12 @@
+ 2. argv-driven CLI flow not pinned end-to-end (system_args exists in stdlib_system.rs;
+    guest surface unverified) — todo sample uses fixed demo flow, marked limitation.
+ 3. No real HTTP socket sample (host adapter boundary) — json-api is router contract.
+-4. No Zap-code SQL execution sample (adapter-owned by design) — sqlite-crud is spec+DTO.
++4. No Zepa-code SQL execution sample (adapter-owned by design) — sqlite-crud is spec+DTO.
+ 
+ ## This increment
+-examples/{todo-cli,json-api,sqlite-crud}/{zap.toml,main.zp,README.md} +
++examples/{todo-cli,json-api,sqlite-crud}/{zepa.toml,main.zp,README.md} +
+ scripts/bootstrap/verify_sample_projects.sh (run x2, marker, determinism,
+-ZAP_BIN required — no false-green). bash -n clean; not run locally (standing
++ZEPA_BIN required — no false-green). bash -n clean; not run locally (standing
+ rule), first CI is proof. Wire into quality job after release assets; each
+ sample README states limitations + Rust-reference comparison = same gate
+ against seed binary later (differential tier).
+diff --git a/README.md b/README.md
+index a1c8a18..3b9fc30 100644
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,8 @@
+-# zap-samples
++# zepa-samples
+ 
+-Real-world sample projects for the [Zap programming language](https://github.com/hidecard/zap), maintained under the ZapLang-Dev organization.
++Real-world sample projects for the [Zepa programming language](https://github.com/hidecard/zepa), maintained under the ZepaLang-Dev organization.
+ 
+-> Status: prepared 2026-12-20, based on Zap v2.11.19 (B4 certified). Samples are not yet CI-proven in this repo; first CI run is the proof. Limitations are stated per sample — no fake claims.
++> Status: prepared 2026-12-20, based on Zepa v2.11.19 (B4 certified). Samples are not yet CI-proven in this repo; first CI run is the proof. Limitations are stated per sample — no fake claims.
+ 
+ ## Samples
+ 
+@@ -10,19 +10,19 @@ Real-world sample projects for the [Zap programming language](https://github.com
+ |---|---|---|
+ | [examples/todo-cli](examples/todo-cli/) | CLI todo app, JSON persistence | argv CLI flow limited |
+ | [examples/json-api](examples/json-api/) | JSON API router contract (200/201/400/404/405) | contract-level, no real socket server yet |
+-| [examples/sqlite-crud](examples/sqlite-crud/) | SQLite CRUD, parameterized spec + DTO, `[database]` sqlite manifest | Zap-side SQL execution is adapter boundary |
++| [examples/sqlite-crud](examples/sqlite-crud/) | SQLite CRUD, parameterized spec + DTO, `[database]` sqlite manifest | Zepa-side SQL execution is adapter boundary |
+ 
+-Each sample: `zap.toml` + `main.zp` + `README.md` (build/run instructions + limitations).
++Each sample: `zepa.toml` + `main.zp` + `README.md` (build/run instructions + limitations).
+ 
+ ## Run
+ 
+ ```bash
+-zap run examples/todo-cli/main.zp
+-zap run examples/json-api/main.zp
+-zap run examples/sqlite-crud/main.zp
++zepa run examples/todo-cli/main.zp
++zepa run examples/json-api/main.zp
++zepa run examples/sqlite-crud/main.zp
+ ```
+ 
+-Requires Zap v2.11.19+ (build from source until native binary assets are published).
++Requires Zepa v2.11.19+ (build from source until native binary assets are published).
+ 
+ ## Roadmap
+ 
+diff --git a/docs/AGENT_SDK_EN.md b/docs/AGENT_SDK_EN.md
+index 9e1ec97..69f7cbe 100644
+--- a/docs/AGENT_SDK_EN.md
++++ b/docs/AGENT_SDK_EN.md
+@@ -1,4 +1,4 @@
+-# Zap Agent SDK — tool, permission, audit
++# Zepa Agent SDK — tool, permission, audit
+ 
+ Release line: v2.11.19 (B4 acceptance-contract certified;
+ `self_hosted=false`, shipped CLI is the Rust reference).
+@@ -9,7 +9,7 @@ A tool is declared with name, description, input schema, output
+ schema, error schema, timeout, retry policy, permissions, and an
+ audit event. Reference shape (data today, syntax later):
+ 
+-```zap
++```zepa
+ "read_note": {"description": "Read a note file",
+   "input_fields": ["path"], "permission": "fs.read",
+   "timeout_ms": 5000, "retry": 0}
+diff --git a/docs/PYTHON_BRIDGE_EN.md b/docs/PYTHON_BRIDGE_EN.md
+index 008db81..b4decab 100644
+--- a/docs/PYTHON_BRIDGE_EN.md
++++ b/docs/PYTHON_BRIDGE_EN.md
+@@ -7,7 +7,7 @@ Input/output JSON only. Result {status,success,stdout,stderr}; future python_run
+ ## 3. Safety
+ Default deny process permission; env allowlist; cwd inside project; no shell; argv array; timeout; size caps; stderr captured not inherited.
+ ## 4. Typed adapter
+-JSON schema -> Zap wrapper types + validation; generated code checked in, deterministic.
++JSON schema -> Zepa wrapper types + validation; generated code checked in, deterministic.
+ ## 5. Library adapters
+ Process/service adapters for data/AI libs first, no full binding, no ML ecosystem claim.
+ ## 6. Errors
+diff --git a/examples/agent-starter/README.md b/examples/agent-starter/README.md
+index 3829e3e..1a2bdb0 100644
+--- a/examples/agent-starter/README.md
++++ b/examples/agent-starter/README.md
+@@ -1,6 +1,6 @@
+ # Agent starter sample
+ 
+-Tool contract + resource-scoped permission + audit log, as a Zap
++Tool contract + resource-scoped permission + audit log, as a Zepa
+ reference implementation on proven surface only.
+ 
+ - 3 tools: `read_note` (fs.read, granted), `write_note` (fs.write,
+diff --git a/examples/agent-starter/main.zp b/examples/agent-starter/main.zp
+index 1134cd8..e0c3aab 100644
+--- a/examples/agent-starter/main.zp
++++ b/examples/agent-starter/main.zp
+@@ -45,7 +45,7 @@ let step2 = run_tool(tools, grants, audit, "write_note", {"path": "./data/note.t
+ audit = step2["audit"]
+ let step3 = run_tool(tools, grants, audit, "summarize", {}, "")
+ audit = step3["audit"]
+-let step4 = run_tool(tools, grants, audit, "summarize", {"text": "hello zap"}, "")
++let step4 = run_tool(tools, grants, audit, "summarize", {"text": "hello zepa"}, "")
+ audit = step4["audit"]
+ 
+ assert(step1["result"]["ok"] == true, "granted read must run")
+diff --git a/examples/agent-starter/zap.toml b/examples/agent-starter/zepa.toml
+similarity index 80%
+rename from examples/agent-starter/zap.toml
+rename to examples/agent-starter/zepa.toml
+index 763765f..7313e3e 100644
+--- a/examples/agent-starter/zap.toml
++++ b/examples/agent-starter/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-sample-agent-starter"
++name = "zepa-sample-agent-starter"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "sample"
+diff --git a/examples/config-parser/README.md b/examples/config-parser/README.md
+index 3bdaf5b..4b7585b 100644
+--- a/examples/config-parser/README.md
++++ b/examples/config-parser/README.md
+@@ -2,6 +2,6 @@
+ 
+ key=value config parsing, defaults, error list, JSON output. Reference example for real projects — copy and adapt.
+ 
+-Run: `zap run main.zp` (from this folder). Expected: one JSON line with `"example": "config-parser"`, asserts pass.
++Run: `zepa run main.zp` (from this folder). Expected: one JSON line with `"example": "config-parser"`, asserts pass.
+ 
+-Limitations: Lines are data; real file line-splitting needs a proven split surface. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zap-samples).
++Limitations: Lines are data; real file line-splitting needs a proven split surface. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zepa-samples).
+diff --git a/examples/config-parser/zap.toml b/examples/config-parser/zepa.toml
+similarity index 68%
+rename from examples/config-parser/zap.toml
+rename to examples/config-parser/zepa.toml
+index 349df55..799b9f8 100644
+--- a/examples/config-parser/zap.toml
++++ b/examples/config-parser/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-example-config-parser"
++name = "zepa-example-config-parser"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "example"
+diff --git a/examples/json-api/README.md b/examples/json-api/README.md
+index bf567b9..cde5652 100644
+--- a/examples/json-api/README.md
++++ b/examples/json-api/README.md
+@@ -1,5 +1,5 @@
+ # json-api sample
+ 
+-Run: `zap run examples/json-api/main.zp` — deterministic router contract
++Run: `zepa run examples/json-api/main.zp` — deterministic router contract
+ (health/echo/tasks, 200/201/400/404/405), no socket. Limitation: real HTTP
+ server host adapter is framework/host work, not this sample.
+diff --git a/examples/json-api/main.zp b/examples/json-api/main.zp
+index c232cd4..0a7779e 100644
+--- a/examples/json-api/main.zp
++++ b/examples/json-api/main.zp
+@@ -14,7 +14,7 @@ fn route(method, path, body):
+         return respond(200, {"echo": body})
+     if path == "/tasks":
+         if method == "GET":
+-            return respond(200, {"tasks": [{"id": 1, "title": "learn zap", "done": true}]})
++            return respond(200, {"tasks": [{"id": 1, "title": "learn zepa", "done": true}]})
+         if method == "POST":
+             if type(body) != "map" or not contains(keys(body), "title"):
+                 return respond(400, {"error": "title_required"})
+diff --git a/examples/json-api/zap.toml b/examples/json-api/zepa.toml
+similarity index 74%
+rename from examples/json-api/zap.toml
+rename to examples/json-api/zepa.toml
+index 0f0cc02..1f2d2a0 100644
+--- a/examples/json-api/zap.toml
++++ b/examples/json-api/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-sample-json-api"
++name = "zepa-sample-json-api"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "sample-contract"
+diff --git a/examples/markdown/README.md b/examples/markdown/README.md
+index fcad83f..3624303 100644
+--- a/examples/markdown/README.md
++++ b/examples/markdown/README.md
+@@ -2,6 +2,6 @@
+ 
+ Markdown subset to HTML: h1/h2/list/paragraph. Reference example for real projects — copy and adapt.
+ 
+-Run: `zap run main.zp` (from this folder). Expected: one JSON line with `"example": "markdown"`, asserts pass.
++Run: `zepa run main.zp` (from this folder). Expected: one JSON line with `"example": "markdown"`, asserts pass.
+ 
+-Limitations: Subset only; no inline bold/link parsing, no HTML escaping yet. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zap-samples).
++Limitations: Subset only; no inline bold/link parsing, no HTML escaping yet. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zepa-samples).
+diff --git a/examples/markdown/main.zp b/examples/markdown/main.zp
+index 23818f3..a950d6d 100644
+--- a/examples/markdown/main.zp
++++ b/examples/markdown/main.zp
+@@ -20,8 +20,8 @@ fn render(lines):
+             html = html + part
+     return html
+ 
+-let html = render(["# Zap", "Hello **world**", "## Features", "- fast", "- simple", ""])
+-assert(contains(html, "<h1>Zap</h1>"), "h1 rendered")
++let html = render(["# Zepa", "Hello **world**", "## Features", "- fast", "- simple", ""])
++assert(contains(html, "<h1>Zepa</h1>"), "h1 rendered")
+ assert(contains(html, "<li>fast</li>"), "list rendered")
+ write_text("index.html", html)
+ say json({"example": "markdown", "html": html})
+diff --git a/examples/markdown/zap.toml b/examples/markdown/zepa.toml
+similarity index 72%
+rename from examples/markdown/zap.toml
+rename to examples/markdown/zepa.toml
+index 9790a31..13a2126 100644
+--- a/examples/markdown/zap.toml
++++ b/examples/markdown/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-example-markdown"
++name = "zepa-example-markdown"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "example"
+diff --git a/examples/multi-module/README.md b/examples/multi-module/README.md
+index ae4db73..487ee5e 100644
+--- a/examples/multi-module/README.md
++++ b/examples/multi-module/README.md
+@@ -2,6 +2,6 @@
+ 
+ import util/report modules, shared scope. Reference example for real projects — copy and adapt.
+ 
+-Run: `zap run main.zp` (from this folder). Expected: one JSON line with `"example": "multi-module"`, asserts pass.
++Run: `zepa run main.zp` (from this folder). Expected: one JSON line with `"example": "multi-module"`, asserts pass.
+ 
+-Limitations: Import inlining, shared global scope; keep modules beside main. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zap-samples).
++Limitations: Import inlining, shared global scope; keep modules beside main. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zepa-samples).
+diff --git a/examples/multi-module/main.zp b/examples/multi-module/main.zp
+index 2f67631..9f1aaf7 100644
+--- a/examples/multi-module/main.zp
++++ b/examples/multi-module/main.zp
+@@ -4,7 +4,7 @@ import "util.zp"
+ import "report.zp"
+ 
+ let values = [10, 20, 12]
+-let report = make_report(shout("zap report"), values)
++let report = make_report(shout("zepa report"), values)
+ assert(total(values) == 42, "total across modules")
+ assert(report["count"] == 3, "report count")
+ say json({"example": "multi-module", "report": report, "total": total(values)})
+diff --git a/examples/multi-module/zap.toml b/examples/multi-module/zepa.toml
+similarity index 69%
+rename from examples/multi-module/zap.toml
+rename to examples/multi-module/zepa.toml
+index a9d1b7a..3efc55a 100644
+--- a/examples/multi-module/zap.toml
++++ b/examples/multi-module/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-example-multi-module"
++name = "zepa-example-multi-module"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "example"
+diff --git a/examples/sqlite-crud/README.md b/examples/sqlite-crud/README.md
+index 39eea30..6489a0d 100644
+--- a/examples/sqlite-crud/README.md
++++ b/examples/sqlite-crud/README.md
+@@ -1,6 +1,6 @@
+ # sqlite-crud sample
+ 
+-Run: `zap run examples/sqlite-crud/main.zp` — parameterized CRUD specs + DTO.
+-Native side: `zap database plan examples/sqlite-crud` reads `[database]`
++Run: `zepa run examples/sqlite-crud/main.zp` — parameterized CRUD specs + DTO.
++Native side: `zepa database plan examples/sqlite-crud` reads `[database]`
+ sqlite manifest. Limitation: request-time repository execution is adapter-owned;
+-sample does not execute SQL from Zap code.
++sample does not execute SQL from Zepa code.
+diff --git a/examples/sqlite-crud/main.zp b/examples/sqlite-crud/main.zp
+index e22346f..9e87b83 100644
+--- a/examples/sqlite-crud/main.zp
++++ b/examples/sqlite-crud/main.zp
+@@ -1,6 +1,6 @@
+-# Sample: SQLite CRUD contract. Zap code emits parameterized query specs +
++# Sample: SQLite CRUD contract. Zepa code emits parameterized query specs +
+ # DTOs (frameworks/web/database_adapter boundary); the native adapter
+-# (zap database plan/migrate, [database] manifest) owns execution.
++# (zepa database plan/migrate, [database] manifest) owns execution.
+ fn insert_spec(title):
+     if type(title) != "text" or len(trim(title)) == 0:
+         return {"ok": false, "error_code": "invalid_record"}
+@@ -19,10 +19,10 @@ fn task_dto(row):
+         return {"valid": false, "error_code": "invalid_record"}
+     return {"valid": true, "value": {"id": row["id"], "title": row["title"], "done": row["done"]}}
+ 
+-let insert = insert_spec(" learn zap ")
++let insert = insert_spec(" learn zepa ")
+ let complete = complete_spec(1)
+-let dto = task_dto({"id": 1, "title": "learn zap", "done": true, "internal": "hidden"})
+-assert(insert["ok"] and insert["parameters"][0] == "learn zap", "insert spec normalized")
++let dto = task_dto({"id": 1, "title": "learn zepa", "done": true, "internal": "hidden"})
++assert(insert["ok"] and insert["parameters"][0] == "learn zepa", "insert spec normalized")
+ assert(complete["ok"], "complete spec ok")
+ assert(dto["valid"] and not contains(keys(dto["value"]), "internal"), "dto hides internal")
+ say json({"sample": "sqlite-crud", "insert": insert, "list": list_spec(), "complete": complete, "dto": dto})
+diff --git a/examples/sqlite-crud/zap.toml b/examples/sqlite-crud/zepa.toml
+similarity index 81%
+rename from examples/sqlite-crud/zap.toml
+rename to examples/sqlite-crud/zepa.toml
+index f10a1df..40a3eba 100644
+--- a/examples/sqlite-crud/zap.toml
++++ b/examples/sqlite-crud/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-sample-sqlite-crud"
++name = "zepa-sample-sqlite-crud"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "sample-contract"
+diff --git a/examples/static-server/README.md b/examples/static-server/README.md
+index 651f77f..693b349 100644
+--- a/examples/static-server/README.md
++++ b/examples/static-server/README.md
+@@ -2,6 +2,6 @@
+ 
+ Static file contract: routing, content types, traversal rejection. Reference example for real projects — copy and adapt.
+ 
+-Run: `zap run main.zp` (from this folder). Expected: one JSON line with `"example": "static-server"`, asserts pass.
++Run: `zepa run main.zp` (from this folder). Expected: one JSON line with `"example": "static-server"`, asserts pass.
+ 
+-Limitations: Contract only, no socket; host adapter owns HTTP. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zap-samples).
++Limitations: Contract only, no socket; host adapter owns HTTP. Not CI-proven until the gate runs in CI; syntax uses proven surface only (see zepa-samples).
+diff --git a/examples/static-server/main.zp b/examples/static-server/main.zp
+index 6eda343..095df9b 100644
+--- a/examples/static-server/main.zp
++++ b/examples/static-server/main.zp
+@@ -21,7 +21,7 @@ fn serve(method, path, files):
+         return {"status": 404, "error": "not_found", "path": key}
+     return {"status": 200, "content_type": content_type(key), "body": files[key]}
+ 
+-let files = {"/index.html": "<h1>Zap</h1>", "/style.css": "body{}", "/data.json": "{}"}
++let files = {"/index.html": "<h1>Zepa</h1>", "/style.css": "body{}", "/data.json": "{}"}
+ let home = serve("GET", "/", files)
+ let css = serve("GET", "/style.css", files)
+ let escape = serve("GET", "/../secret", files)
+diff --git a/examples/static-server/zap.toml b/examples/static-server/zepa.toml
+similarity index 68%
+rename from examples/static-server/zap.toml
+rename to examples/static-server/zepa.toml
+index 8f10ab9..2152772 100644
+--- a/examples/static-server/zap.toml
++++ b/examples/static-server/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-example-static-server"
++name = "zepa-example-static-server"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "example"
+diff --git a/examples/todo-cli/README.md b/examples/todo-cli/README.md
+index 5b71673..633ebb8 100644
+--- a/examples/todo-cli/README.md
++++ b/examples/todo-cli/README.md
+@@ -1,5 +1,5 @@
+ # todo-cli sample
+ 
+-Run: `zap run examples/todo-cli/main.zp` — writes/reads `todos.json` in cwd,
++Run: `zepa run examples/todo-cli/main.zp` — writes/reads `todos.json` in cwd,
+ prints deterministic JSON summary. Limitations: argv command parsing not yet
+ pinned (system_args surface unverified end-to-end); fixed demo flow.
+diff --git a/examples/todo-cli/main.zp b/examples/todo-cli/main.zp
+index 55a67d3..5aa64a1 100644
+--- a/examples/todo-cli/main.zp
++++ b/examples/todo-cli/main.zp
+@@ -21,7 +21,7 @@ fn summary(tasks):
+     return {"total": len(tasks), "done": done, "remaining": len(tasks) - done}
+ 
+ let tasks = []
+-tasks = add_task(tasks, "learn zap")
++tasks = add_task(tasks, "learn zepa")
+ tasks = add_task(tasks, "build a sample")
+ tasks = complete_task(tasks, 1)
+ write_text("todos.json", json(tasks))
+diff --git a/examples/todo-cli/zap.toml b/examples/todo-cli/zepa.toml
+similarity index 72%
+rename from examples/todo-cli/zap.toml
+rename to examples/todo-cli/zepa.toml
+index 9f56b76..7499195 100644
+--- a/examples/todo-cli/zap.toml
++++ b/examples/todo-cli/zepa.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "zap-sample-todo-cli"
++name = "zepa-sample-todo-cli"
+ version = "0.1.0"
+ main = "main.zp"
+ status = "sample"
+diff --git a/python-bridge/tools/analyze.py b/python-bridge/tools/analyze.py
+index 7d797cd..d4ef1ee 100644
+--- a/python-bridge/tools/analyze.py
++++ b/python-bridge/tools/analyze.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Zap python-bridge sample helper: read JSON file, print summary JSON.
++"""Zepa python-bridge sample helper: read JSON file, print summary JSON.
+ Interim file-JSON pattern (no stdin bridge yet). Stdlib only."""
+ import json, sys
+ def main():
