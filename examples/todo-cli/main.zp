@@ -1,30 +1,115 @@
-# Sample: CLI todo with JSON file persistence (proven surface only:
-# read_text/write_text/from_json/json, maps, lists, functions).
-fn add_task(tasks, title):
-    let next_id = len(tasks) + 1
-    return tasks + [{"id": next_id, "title": title, "done": false}]
+# Sample: todo CLI with JSON file persistence.
+#
+# Usage (run from this directory so todos.json lands next to main.zp):
+#   TODO_CMD=add TODO_ARG="buy milk" zepa run main.zp
+#   TODO_CMD=list zepa run main.zp
+#   TODO_CMD=done TODO_ARG=1 zepa run main.zp
+#   TODO_CMD=remove TODO_ARG=1 zepa run main.zp
+#
+# `zepa run` does not forward extra argv to guest code yet, so the command
+# and its argument are read from the TODO_CMD / TODO_ARG environment variables.
 
-fn complete_task(tasks, id):
-    let updated = []
-    for task in tasks:
-        if task["id"] == id:
-            updated = updated + [{"id": task["id"], "title": task["title"], "done": true}]
-        else:
-            updated = updated + [task]
-    return updated
+let STORE = env_get("TODO_FILE", "todos.json")
 
-fn summary(tasks):
+fn load_store(path):
+    if not exists(path):
+        return {"next_id": 1, "todos": []}
+    return from_json(read_text(path))
+
+fn save_store(path, store):
+    write_text(path, json(store))
+
+fn parse_id(raw):
+    # Returns the positive integer in `raw`, or 0 if it is not all digits.
+    if raw == "":
+        return 0
+    let value = 0
+    for code in codepoints(raw):
+        if code < 48 or code > 57:
+            return 0
+        value = value * 10 + (code - 48)
+    return value
+
+fn find_index(todos, id):
+    let index = 0
+    while index < len(todos):
+        if todos[index]["id"] == id:
+            return index
+        index = index + 1
+    return -1
+
+fn format_todo(todo):
+    let mark = " "
+    if todo["done"]:
+        mark = "x"
+    return "[" + mark + "] " + str(todo["id"]) + ". " + todo["title"]
+
+fn cmd_add(store, title):
+    if title == "":
+        say "error: add needs a title (TODO_ARG)"
+        return store
+    let id = store["next_id"]
+    let todos = store["todos"] + [{"id": id, "title": title, "done": false}]
+    say "added " + str(id) + ": " + title
+    return {"next_id": id + 1, "todos": todos}
+
+fn cmd_list(store):
+    let todos = store["todos"]
+    if len(todos) == 0:
+        say "no todos"
+        return store
     let done = 0
-    for task in tasks:
-        if task["done"]:
+    for todo in todos:
+        say format_todo(todo)
+        if todo["done"]:
             done = done + 1
-    return {"total": len(tasks), "done": done, "remaining": len(tasks) - done}
+    say str(done) + "/" + str(len(todos)) + " done"
+    return store
 
-let tasks = []
-tasks = add_task(tasks, "learn zepa")
-tasks = add_task(tasks, "build a sample")
-tasks = complete_task(tasks, 1)
-write_text("todos.json", json(tasks))
-let restored = from_json(read_text("todos.json"))
-assert(len(restored) == 2, "todo roundtrip must keep both tasks")
-say json({"sample": "todo-cli", "summary": summary(restored), "tasks": restored})
+fn cmd_done(store, raw):
+    let id = parse_id(raw)
+    let todos = store["todos"]
+    let index = find_index(todos, id)
+    if index < 0:
+        say "error: no todo with id " + raw
+        return store
+    let updated = []
+    for todo in todos:
+        if todo["id"] == id:
+            updated = updated + [{"id": todo["id"], "title": todo["title"], "done": true}]
+        else:
+            updated = updated + [todo]
+    say "done " + str(id) + ": " + todos[index]["title"]
+    return {"next_id": store["next_id"], "todos": updated}
+
+fn cmd_remove(store, raw):
+    let id = parse_id(raw)
+    let todos = store["todos"]
+    let index = find_index(todos, id)
+    if index < 0:
+        say "error: no todo with id " + raw
+        return store
+    let kept = []
+    for todo in todos:
+        if todo["id"] != id:
+            kept = kept + [todo]
+    say "removed " + str(id) + ": " + todos[index]["title"]
+    return {"next_id": store["next_id"], "todos": kept}
+
+let command = env_get("TODO_CMD", "list")
+let argument = env_get("TODO_ARG", "")
+let store = load_store(STORE)
+
+if command == "add":
+    save_store(STORE, cmd_add(store, argument))
+else:
+    if command == "list":
+        cmd_list(store)
+    else:
+        if command == "done":
+            save_store(STORE, cmd_done(store, argument))
+        else:
+            if command == "remove":
+                save_store(STORE, cmd_remove(store, argument))
+            else:
+                say "usage: TODO_CMD=add|list|done|remove [TODO_ARG=...] zepa run main.zp"
