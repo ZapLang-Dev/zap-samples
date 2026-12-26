@@ -8,7 +8,7 @@ Real-world sample projects for the [Zepa programming language](https://github.co
 
 | Sample | What it shows | Known limitations |
 |---|---|---|
-| [examples/todo-cli](examples/todo-cli/) | CLI todo app, JSON persistence | argv CLI flow limited |
+| [examples/todo-cli](examples/todo-cli/) | CLI todo app (add/list/done/remove), JSON persistence | command via `TODO_CMD`/`TODO_ARG` env vars (no argv forwarding yet) |
 | [examples/json-api](examples/json-api/) | JSON API router contract (200/201/400/404/405) | contract-level, no real socket server yet |
 | [examples/sqlite-crud](examples/sqlite-crud/) | SQLite CRUD, parameterized spec + DTO, `[database]` sqlite manifest | Zepa-side SQL execution is adapter boundary |
 
